@@ -8,73 +8,74 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IntervalAdd {
-  @EpiUserType(ctorParams = {int.class, int.class})
+    @EpiUserType(ctorParams = {int.class, int.class})
 
-  public static class Interval {
-    public int left, right;
+    public static class Interval {
+        public int left, right;
 
-    public Interval(int l, int r) {
-      this.left = l;
-      this.right = r;
+        public Interval(int l, int r) {
+            this.left = l;
+            this.right = r;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+
+            Interval interval = (Interval) o;
+
+            if (left != interval.left) {
+                return false;
+            }
+            return right == interval.right;
+        }
+
+        @Override
+        public String toString() {
+            return "[" + left + ", " + right + "]";
+        }
     }
 
-    @Override
-    public boolean equals(Object o) {
-      if (this == o) {
-        return true;
-      }
-      if (o == null || getClass() != o.getClass()) {
-        return false;
-      }
+    @EpiTest(testDataFile = "interval_add.tsv")
 
-      Interval interval = (Interval)o;
+    public static List<Interval> addInterval(List<Interval> disjointIntervals,
+                                             Interval newInterval) {
 
-      if (left != interval.left) {
-        return false;
-      }
-      return right == interval.right;
+        int i = 0;
+        List<Interval> result = new ArrayList<>();
+        // Processes intervals in disjointIntervals which come before newInterval.
+        while (i < disjointIntervals.size() &&
+                newInterval.left > disjointIntervals.get(i).right) {
+            result.add(disjointIntervals.get(i++));
+        }
+
+        // Processes intervals in disjointIntervals which overlap with newInterval.
+        while (i < disjointIntervals.size() &&
+                newInterval.right >= disjointIntervals.get(i).left) {
+            // If [a, b] and [c, d] overlap, their union is [min(a, c),max(b, d)].
+            newInterval = new Interval(
+                    Math.min(newInterval.left, disjointIntervals.get(i).left),
+                    Math.max(newInterval.right, disjointIntervals.get(i).right));
+            ++i;
+        }
+        result.add(newInterval);
+
+        // Processes intervals in disjointIntervals which come after newInterval.
+        result.addAll(disjointIntervals.subList(i, disjointIntervals.size()));
+        return result;
     }
 
-    @Override
-    public String toString() {
-      return "[" + left + ", " + right + "]";
+    public static void main(String[] args) {
+        System.exit(
+                GenericTest
+                        .runFromAnnotations(args, "IntervalAdd.java",
+                                new Object() {
+                                }.getClass().getEnclosingClass())
+                        .ordinal());
     }
-  }
-
-  @EpiTest(testDataFile = "interval_add.tsv")
-
-  public static List<Interval> addInterval(List<Interval> disjointIntervals,
-                                           Interval newInterval) {
-
-    int i = 0;
-    List<Interval> result = new ArrayList<>();
-    // Processes intervals in disjointIntervals which come before newInterval.
-    while (i < disjointIntervals.size() &&
-           newInterval.left > disjointIntervals.get(i).right) {
-      result.add(disjointIntervals.get(i++));
-    }
-
-    // Processes intervals in disjointIntervals which overlap with newInterval.
-    while (i < disjointIntervals.size() &&
-           newInterval.right >= disjointIntervals.get(i).left) {
-      // If [a, b] and [c, d] overlap, their union is [min(a, c),max(b, d)].
-      newInterval = new Interval(
-          Math.min(newInterval.left, disjointIntervals.get(i).left),
-          Math.max(newInterval.right, disjointIntervals.get(i).right));
-      ++i;
-    }
-    result.add(newInterval);
-
-    // Processes intervals in disjointIntervals which come after newInterval.
-    result.addAll(disjointIntervals.subList(i, disjointIntervals.size()));
-    return result;
-  }
-
-  public static void main(String[] args) {
-    System.exit(
-        GenericTest
-            .runFromAnnotations(args, "IntervalAdd.java",
-                                new Object() {}.getClass().getEnclosingClass())
-            .ordinal());
-  }
 }
