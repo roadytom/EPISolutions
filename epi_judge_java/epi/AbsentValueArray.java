@@ -9,7 +9,7 @@ import java.util.List;
 public class AbsentValueArray {
 
     public static int findMissingElement(Iterable<Integer> stream) {
-        // TODO - you fill in here.
+
         return 0;
     }
 
@@ -18,8 +18,8 @@ public class AbsentValueArray {
             throws Exception {
         try {
             int res = findMissingElement(stream);
-            if (stream.stream().filter(a -> a.equals(res)).findFirst().isPresent()) {
-                throw new TestFailure(String.valueOf(res) + " appears in stream");
+            if (stream.stream().anyMatch(a -> a.equals(res))) {
+                throw new TestFailure(res + " appears in stream");
             }
         } catch (IllegalArgumentException e) {
             throw new TestFailure("Unexpected no missing element exception");
